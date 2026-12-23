@@ -125,8 +125,19 @@
       return true;
     };
 
+    // Capa de audio sincronizada con otro reproductor (se descarga antes y se decodifica al primer toque)
+    const layer = (p) => {
+      let raw = fetch(p).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+      return { play: async (vol, pos, master) => {
+        const data = await raw; if (!data || !ok()) return; raw = null;
+        const buf = await ctx.decodeAudioData(data), at = Math.max(0, pos()); if (at >= buf.duration || master.paused || master.muted) return;
+        const src = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = vol * (master.volume || 1); src.buffer = buf; src.connect(g); g.connect(ctx.destination); src.start(0, at);
+        master.addEventListener('pause', () => { try { src.stop(); } catch { /* ya terminó */ } }, { once: true });
+      } };
+    };
+
     return {
-      unlock,
+      unlock, layer,
       heehee() { if (!sample('heehee', { vol: 1, gap: 400 })) { bell(1046.5, 0.05, 0.5); bell(1318.51, 0.05, 0.6, 0.1); } },
       grunt(kind) { const k = kind || (Math.random() < 0.78 ? 'short' : 'mid'); if (!sample(k, { vol: 0.9 })) this.click(); },
       shout() { if (!sample('long', { vol: 0.9, gap: 400 })) this.success(); },
@@ -237,16 +248,9 @@
   const letterGroups = splitEls.map((el) => splitText(el));
 
   const intro = $('#intro');
-  // Corte musical de la bienvenida: calma, 4 compases de «Dangerous» y un Hee-Hee final (13,6 s, una sola vez)
-  const introAudio = $('#stage3d') && intro ? Object.assign(new Audio('assets/audio/dangerous-intro.mp3'), { preload: 'auto' }) : null;
-  let introFade = 0;
-  const stopIntroAudio = (ms = 500) => {
-    if (!introAudio || introAudio.paused || introFade) return;
-    const v = introAudio.volume, t0 = performance.now();
-    introFade = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); introAudio.volume = v * (1 - k); if (k >= 1) { clearInterval(introFade); introFade = 0; introAudio.pause(); } }, 30);
-  };
-  document.addEventListener('play', (e) => { if (e.target !== introAudio) stopIntroAudio(); }, true);   // si suena otra cosa, cede el paso
-  soundBtn?.addEventListener('click', () => { if (!SFX.on) stopIntroAudio(200); });
+  // La música de la bienvenida es la propia canción «Dangerous» del reproductor (window.MJ.show): empieza justo antes del golpe y sigue completa.
+  // Encima, solo durante la calma inicial, suena una capa que refuerza ese susurro (la canción ahí es casi inaudible).
+  const calma = $('#stage3d') && intro ? SFX.layer('assets/audio/dangerous-calma.mp3') : null;
   // Avisa al héroe 3D de que empieza la función
   const heroEnter = (detail = {}) => { window.MJ_ENTER = detail; document.dispatchEvent(new CustomEvent('mj:enter', { detail })); };
   const runIntro = () => new Promise((res) => {
@@ -254,9 +258,11 @@
     if (!motion || sess.get('mj-intro', false)) { intro.remove(); res(); return; }
     body.style.overflow = 'hidden'; document.documentElement.classList.add('is-gate');
     const count = $('#introCount'), line = $('#introLine i'), actions = $('#introActions'), logo = $('#introLogo');
+    const crown = $('#introCrown');
     const o = { v: 0 };
     G.timeline()
-      .from(logo, { scale: 0.55, opacity: 0, rotationY: -90, duration: 1.4, ease: 'expo.out' }, 0)
+      .fromTo(logo, { opacity: 0, scale: 0.86, y: 26, filter: 'blur(10px) brightness(2.2)' }, { opacity: 1, scale: 1, y: 0, filter: 'blur(0px) brightness(1)', duration: 1.9, ease: 'expo.out', clearProps: 'filter' }, 0.75)
+      .fromTo(crown, { opacity: 0, y: -46, rotation: -9 }, { opacity: 1, y: 0, rotation: 0, duration: 1.15, ease: 'bounce.out' }, 1.35)
       .to(line, { scaleX: 1, duration: 2.2, ease: 'power2.inOut' }, 0.2)
       .to(o, { v: 100, duration: 2.2, ease: 'power2.inOut', onUpdate: () => { count.textContent = String(Math.round(o.v)).padStart(3, '0'); } }, 0.2)
       .to(actions, { opacity: 1, duration: 0.7 }, '>-0.2')
@@ -265,12 +271,17 @@
       sess.set('mj-intro', true);
       SFX.unlock();
       SFX.setEnabled(withSound); paintSound();
-      if (withSound && introAudio) { introAudio.volume = 0.85; introAudio.play().then(() => heroEnter({ audio: introAudio })).catch(() => heroEnter()); } else heroEnter();
+      const show = window.MJ?.show;
+      if (withSound && show) {
+        show.start().then(() => calma?.play(0.85, () => show.audio.currentTime - show.at, show.audio)).catch(() => {});
+        heroEnter({ audio: show.audio, offset: show.at });
+      } else { show?.skip(); heroEnter(); }
+      const opened = new Promise((ok) => { document.addEventListener('mj:open', ok, { once: true }); setTimeout(ok, !withSound ? 2500 : $('.h3d--fallback') ? 1200 : 9000); });
       intro.style.pointerEvents = 'none';
       G.timeline()
         .to(actions, { opacity: 0, y: 16, duration: 0.4 })
         .to(intro, { opacity: 0, duration: 0.7, ease: 'power2.out' }, 0.1)
-        .add(() => { intro.remove(); body.style.overflow = ''; document.documentElement.classList.remove('is-gate'); res(); }, withSound ? 3.6 : 0.8);   // la interfaz entra tras el primer golpe
+        .add(() => opened.then(() => { intro.remove(); body.style.overflow = ''; document.documentElement.classList.remove('is-gate'); res(); }), 0.8);   // la interfaz entra tras el primer golpe
     };
     $('#introSound').addEventListener('click', () => enter(true));
     $('#introSilent').addEventListener('click', () => enter(false));
@@ -337,7 +348,7 @@
   if (finePointer && !reduceMotion) {
     const dot = $('#cursorDot'), glow = $('#cursorGlow');
     let mx = innerWidth / 2, my = innerHeight / 2, gx = mx, gy = my;
-    body.classList.add('has-cursor');
+    addEventListener('pointermove', () => body.classList.add('has-cursor'), { once: true, passive: true });   // aparece con el primer movimiento, no en mitad de la pantalla
 
     // Estela: cometa dorado dibujado en un canvas a pantalla completa
     const tc = document.createElement('canvas'); tc.id = 'trail'; tc.setAttribute('aria-hidden', 'true'); document.body.appendChild(tc);
@@ -1191,7 +1202,32 @@
   function paintClipBtn() { const t = now(); clipBtn.hidden = !(t && clipOf(t)); }
   document.addEventListener('click', (e) => { const c = e.target.closest('[data-clip]'); if (c) { e.preventDefault(); openClip(c.dataset.clip); } });
 
+  /* ----- Función de bienvenida: «Dangerous» de verdad, en el reproductor, desde justo antes del primer golpe y hasta el final ----- */
+  const SHOW = { key: LIB.find((t) => t.albumId === 'dangerous' && t.title === 'Dangerous')?.key, at: 17.95, cued: false };
+  const cueShow = () => {                                      // la deja cargada y en su punto, en silencio, mientras se ve la bienvenida
+    const t = byKey.get(SHOW.key); ensureAlbumQueue(t.albumId); audio.preload = 'auto';
+    load(queue.findIndex((q) => q.key === SHOW.key), true); pendingT = SHOW.at; SHOW.cued = true;
+  };
+  const showApi = audio && SHOW.key && {
+    audio, at: SHOW.at,
+    start: () => {
+      if (now()?.key !== SHOW.key) cueShow();
+      SHOW.cued = false; audio.muted = false;
+      if (audio.volume < 0.05) { setVol(0.8); local.set('mj-vol', 0.8); P.vol.value = 0.8; fill(P.vol); }
+      muteIcon();
+      if (audio.readyState > 0) { pendingT = 0; if (Math.abs(audio.currentTime - SHOW.at) > 0.04) audio.currentTime = SHOW.at; } else pendingT = SHOW.at;
+      const p = audio.play(); pushRecent(SHOW.key); syncUI(); return p;
+    },
+    skip: () => { if (!SHOW.cued) return; SHOW.cued = false; pendingT = 0; if (audio.readyState > 0) audio.currentTime = 0; paintTime(0, now()?.dur); syncUI(); },   // sin sonido: queda lista desde el principio
+  };
+  document.addEventListener('mj:heehee', () => {               // el Hee-Hee del guiño, por encima de la canción (que baja un instante)
+    if (!SFX.on || !audio || audio.paused || audio.muted) return;
+    SFX.heehee(); const base = Number(local.get('mj-vol', 0.8));
+    clearTimeout(duckT); audio.volume = base * 0.45; duckT = setTimeout(() => { audio.volume = base; duckT = 0; }, 1100);
+  });
+
   window.MJ = {
+    show: showApi || null,
     playKey, playAlbum, sync: syncUI, isPlaying: () => !!audio && !audio.paused, current: now, openPanel, closePanel,
     tracks: LIB, byKey, albums: ALBUMS, album: albumById, audio, clips: CLIPS, clipList, clipOf, storyOf, storyHTML, slugOf, openClip, closeClip, eraOf: (id) => ERA_OF[id],
     isLiked, toggleLike, addToList, createList, queueNext, queueAdd, openMenu, playList,
@@ -1346,7 +1382,7 @@
     addEventListener('scroll', closeMenu, { passive: true });
 
     /* ----- Persistencia entre subpáginas ----- */
-    const savePlayer = () => { const t = now(); if (t) sess.set('mj-player', { key: t.key, t: position(), playing: !audio.paused, keys: queue.map((q) => q.key), src: qsrc }); };
+    const savePlayer = () => { const t = now(); if (t && !SHOW.cued) sess.set('mj-player', { key: t.key, t: position(), playing: !audio.paused, keys: queue.map((q) => q.key), src: qsrc }); };
     addEventListener('pagehide', savePlayer);
     const saved = sess.get('mj-player', null);
     if (saved && byKey.has(saved.key)) {
@@ -1359,7 +1395,7 @@
       if (pendingT) paintTime(pendingT, now().dur);
       if (saved.playing) audio.play().catch(() => {});
       syncUI();
-    }
+    } else if (showApi && $('#introActions') && $('#stage3d') && motion && !sess.get('mj-intro', false)) cueShow();
   }
   function setVol(v) { clearTimeout(duckT); duckT = 0; audio.volume = v; if (v > 0) lastVol = v; }
   function toggleMute() {

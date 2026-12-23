@@ -1815,8 +1815,25 @@ body { padding-bottom: calc(var(--player-h) + var(--safe-b)); }
 .h3d--fallback.dng { height: 100vh; height: 100svh; }
 .h3d--fallback .h3d-poster { opacity: 1; }
 /* Bienvenida: la escena a oscuras se ve detrás; solo están los ojos y la entrada */
-.intro.intro-dng { place-items: end center; padding: 24px 20px calc(9vh + env(safe-area-inset-bottom, 0px)); background: linear-gradient(0deg, rgba(3,3,5,.82), transparent 44%); }
-.intro-dng .intro-logo { display: none; }
+.intro.intro-dng { place-items: end center; padding: 24px 20px calc(7vh + env(safe-area-inset-bottom, 0px)); background: linear-gradient(0deg, rgba(3,3,5,.82), transparent 44%); }
+/* El monograma MJ con su corona, en oro, justo bajo la mirada (--gaze lo escribe la escena 3D; --lx/--ly = cursor) */
+.intro-crest { --h: clamp(84px, 21vh, 200px); position: absolute; z-index: 2; top: 0; left: 50%; height: var(--h); aspect-ratio: 623 / 720; margin-left: calc(var(--h) * -.335); pointer-events: none;
+  transform: translate3d(0, calc(var(--gaze, var(--g0, 47vh)) + 1.6vh), 0) perspective(900px) rotateY(calc(var(--lx, 0) * 16deg)) rotateX(calc(var(--ly, 0) * 11deg)); transform-origin: 38.7% 50%; }
+.intro-crest::before { content: ""; position: absolute; left: -61%; top: -40%; width: 200%; height: 180%; background: radial-gradient(closest-side, rgba(226,160,66,.24), rgba(160,90,24,.08) 52%, transparent); animation: crestGlow 4.6s ease-in-out infinite; }
+.crest-in { position: absolute; inset: 0; filter: drop-shadow(0 6px 14px rgba(0,0,0,.75)); }
+.crest-in > i { position: absolute; inset: 0; display: block; }
+.crest-mj, .crest-crown { background: url("../assets/img/mj-logo-oro.webp") 0 0 / 100% 100% no-repeat; }
+.crest-mj { clip-path: inset(18% 0 0 0); } .crest-crown { clip-path: inset(0 0 82% 0); transform-origin: 40% 16%; }
+.crest-shine { -webkit-mask: url("../assets/img/mj-logo-oro.webp") 0 0 / 100% 100% no-repeat; mask: url("../assets/img/mj-logo-oro.webp") 0 0 / 100% 100% no-repeat; overflow: hidden; }
+.crest-shine::before { content: ""; position: absolute; inset: -20% -60%; background: linear-gradient(105deg, transparent 42%, rgba(255,250,230,.95) 50%, transparent 58%); transform: translateX(-70%); animation: crestShine 5.2s 2.6s cubic-bezier(.45,0,.3,1) infinite; }
+.crest-in > .crest-star { inset: auto; left: 40%; top: 1.2%; width: calc(var(--h) * .34); height: calc(var(--h) * .34); margin: calc(var(--h) * -.17) 0 0 calc(var(--h) * -.17); background: radial-gradient(closest-side, rgba(255,250,232,.95), rgba(255,226,150,.35) 18%, transparent 46%), linear-gradient(90deg, transparent, rgba(255,240,200,.9), transparent) 50% 50% / 100% 1px no-repeat, linear-gradient(0deg, transparent, rgba(255,240,200,.9), transparent) 50% 50% / 1px 100% no-repeat; opacity: 0; animation: crestStar 5.2s 2.6s ease-in-out infinite; }
+@keyframes crestGlow { 50% { opacity: .55; transform: scale(.94); } }
+@keyframes crestShine { 0% { transform: translateX(-70%); } 34%, 100% { transform: translateX(70%); } }
+@keyframes crestStar { 0%, 14%, 46%, 100% { opacity: 0; transform: scale(.2) rotate(-30deg); } 26% { opacity: 1; transform: scale(1) rotate(12deg); } }
+@media (max-height: 600px) { .intro-crest { --h: clamp(76px, 17vh, 110px); } }
+@media (max-height: 500px) and (orientation: landscape) { .intro-crest { --h: 27vh; } .intro.intro-dng { padding-bottom: calc(4vh + env(safe-area-inset-bottom, 0px)); } .intro-dng .intro-line, .intro-dng .intro-count { display: none; } .intro-dng .intro-actions { flex-direction: row; gap: 26px; margin-top: 0; } }
+@media (orientation: portrait) { .intro-crest { --g0: 42.5vh; } }
+@media (max-width: 379.98px) { .intro-dng .btn-liquid { padding-inline: 24px; font-size: .74rem; letter-spacing: .08em; white-space: nowrap; } }
 .intro-dng .intro-line { margin-top: 0; }
 .intro-dng .intro-actions { margin-top: 18px; }
 .is-gate .navbar-glass, .is-gate .player, .is-gate .npanel { opacity: 0 !important; pointer-events: none; }
@@ -1832,3 +1849,5 @@ html.hero-top .navbar-glass { background: linear-gradient(180deg, rgba(3,3,5,.92
 .is-gate .dng-album { opacity: 0 !important; visibility: hidden !important; }
 /* La imagen de respaldo nunca debe interceptar toques: van a la escena 3D */
 .dng .h3d-poster { pointer-events: none; }
+/* sin WebGL la portada es una foto: se oscurece todo menos la mirada mientras está la bienvenida */
+body:has(.h3d--fallback) .intro-dng { background: radial-gradient(ellipse 36vh 13vh at 50% 46%, transparent 62%, rgba(3, 2, 4, .9) 100%); }
