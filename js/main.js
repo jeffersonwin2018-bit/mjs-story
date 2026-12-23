@@ -136,8 +136,24 @@
       } };
     };
 
+    // Voces de los personajes de la portada: cada una corta a la suya anterior y viene de su lado de la pantalla
+    const VOCES = window.MJ_VOCES || {}, live = {}, turn = {};
+    const voz = async (who, pan = 0) => {
+      const list = VOCES[who]; if (!enabled || !list) return 0;
+      unlock(); if (!ctx) return 0;
+      if (ctx.state !== 'running') await ctx.resume().catch(() => {});
+      const p = list[(turn[who] = (turn[who] ?? -1) + 1) % list.length]; if (!bufs[p]) await loadSample(p);
+      const buf = bufs[p]; if (!buf || !ok()) return 0;
+      const t = ctx.currentTime, old = live[who]; if (old && old.end > t) { old.g.gain.setTargetAtTime(0, t, 0.03); old.src.stop(t + 0.15); }
+      const src = ctx.createBufferSource(), g = ctx.createGain(), w = ctx.createGain(), out = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
+      src.buffer = buf; g.gain.value = who === 'michael' || who === 'mj' ? 1.7 : 1.45; w.gain.value = who === 'barnum' ? 0.06 : 0.16; if (out.pan) out.pan.value = pan;
+      src.connect(g); g.connect(out); out.connect(dry); out.connect(w); w.connect(rev); src.start();
+      live[who] = { src, g, end: t + buf.duration }; return buf.duration;
+    };
+
     return {
-      unlock, layer,
+      unlock, layer, voz,
+      preloadVoces() { if (ctx) Object.values(VOCES).flat().forEach((p) => { if (!bufs[p]) loadSample(p); }); },
       heehee() { if (!sample('heehee', { vol: 1, gap: 400 })) { bell(1046.5, 0.05, 0.5); bell(1318.51, 0.05, 0.6, 0.1); } },
       grunt(kind) { const k = kind || (Math.random() < 0.78 ? 'short' : 'mid'); if (!sample(k, { vol: 0.9 })) this.click(); },
       shout() { if (!sample('long', { vol: 0.9, gap: 400 })) this.success(); },
@@ -1226,6 +1242,14 @@
     SFX.heehee(); const base = Number(local.get('mj-vol', 0.8));
     clearTimeout(duckT); audio.volume = base * 0.45; duckT = setTimeout(() => { audio.volume = base; duckT = 0; }, 1100);
   });
+
+  // Tocar a un personaje de la portada: suena lo suyo y la canción baja mientras tanto
+  document.addEventListener('mj:voz', async (e) => {
+    const d = await SFX.voz(e.detail.who, e.detail.pan); if (!d || !audio || audio.paused || audio.muted) return;
+    const base = Number(local.get('mj-vol', 0.8)); clearTimeout(duckT); audio.volume = base * (e.detail.who === 'barnum' ? 0.22 : 0.38);
+    duckT = setTimeout(() => { audio.volume = base; duckT = 0; }, Math.max(700, d * 1000 - 150));
+  });
+  if ($('#hero3d, .h3d')) { const pre = () => setTimeout(() => SFX.preloadVoces(), 1500); document.addEventListener('mj:open', pre, { once: true }); addEventListener('pointerdown', pre, { once: true, passive: true }); }
 
   window.MJ = {
     show: showApi || null,

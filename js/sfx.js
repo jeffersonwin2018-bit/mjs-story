@@ -41,3 +41,111 @@ window.MJ_SFX = {
   "assets/sfx/grunt-31.mp3"
  ]
 };
+
+/* Voces de los personajes de la portada de Dangerous (suenan al tocarlos).
+   Grabaciones CC0 de Freesound; «barnum» es la voz real de P. T. Barnum, grabada en fonógrafo en 1890 (dominio público);
+   manatí, medallón, estrellas, globo y faroles están sintetizados. */
+window.MJ_VOCES = {
+ "abeja": [
+  "assets/sfx/portada/abeja-1.mp3"
+ ],
+ "angelitos": [
+  "assets/sfx/portada/angelitos-1.mp3"
+ ],
+ "arpa": [
+  "assets/sfx/portada/arpa-1.mp3"
+ ],
+ "ave": [
+  "assets/sfx/portada/ave-1.mp3"
+ ],
+ "barnum": [
+  "assets/sfx/portada/barnum-1.mp3"
+ ],
+ "bufalo": [
+  "assets/sfx/portada/bufalo-1.mp3"
+ ],
+ "burbuja": [
+  "assets/sfx/portada/burbuja-1.mp3"
+ ],
+ "cabra": [
+  "assets/sfx/portada/cabra-1.mp3",
+  "assets/sfx/portada/cabra-2.mp3"
+ ],
+ "chimpance": [
+  "assets/sfx/portada/chimpance-1.mp3",
+  "assets/sfx/portada/chimpance-2.mp3"
+ ],
+ "colibri": [
+  "assets/sfx/portada/colibri-1.mp3"
+ ],
+ "elefante": [
+  "assets/sfx/portada/elefante-1.mp3",
+  "assets/sfx/portada/elefante-2.mp3"
+ ],
+ "elefantito": [
+  "assets/sfx/portada/elefantito-1.mp3"
+ ],
+ "estrellas": [
+  "assets/sfx/portada/estrellas-1.mp3"
+ ],
+ "farol": [
+  "assets/sfx/portada/farol-1.mp3"
+ ],
+ "flauta": [
+  "assets/sfx/portada/flauta-1.mp3"
+ ],
+ "globo": [
+  "assets/sfx/portada/globo-1.mp3"
+ ],
+ "manati": [
+  "assets/sfx/portada/manati-1.mp3"
+ ],
+ "medallon": [
+  "assets/sfx/portada/medallon-1.mp3"
+ ],
+ "monito": [
+  "assets/sfx/portada/monito-1.mp3"
+ ],
+ "nino": [
+  "assets/sfx/portada/nino-1.mp3"
+ ],
+ "pajaro": [
+  "assets/sfx/portada/pajaro-1.mp3"
+ ],
+ "pavo": [
+  "assets/sfx/portada/pavo-1.mp3"
+ ],
+ "payaso": [
+  "assets/sfx/portada/payaso-1.mp3"
+ ],
+ "perro": [
+  "assets/sfx/portada/perro-1.mp3",
+  "assets/sfx/portada/perro-2.mp3"
+ ],
+ "platillos": [
+  "assets/sfx/portada/platillos-1.mp3"
+ ],
+ "rana": [
+  "assets/sfx/portada/rana-1.mp3"
+ ],
+ "reina": [
+  "assets/sfx/portada/reina-1.mp3"
+ ],
+ "sax": [
+  "assets/sfx/portada/sax-1.mp3"
+ ],
+ "trompeta": [
+  "assets/sfx/portada/trompeta-1.mp3"
+ ],
+ "zorro": [
+  "assets/sfx/portada/zorro-1.mp3"
+ ],
+ "michael": [
+  "assets/sfx/heehee-1.mp3"
+ ],
+ "mj": [
+  "assets/sfx/grunt-02.mp3",
+  "assets/sfx/grunt-12.mp3",
+  "assets/sfx/grunt-20.mp3"
+ ]
+};

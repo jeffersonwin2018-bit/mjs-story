@@ -543,13 +543,18 @@ const pick = () => {
 const figAt = () => { const [x, y] = toPx(planeAt(0.3), 0.3); let best = null, bd = 1; for (const g of figs) { const d = Math.hypot(x - g.x, y - g.y) / (g.r * 1.05); if (d < bd) { bd = d; best = g; } } return best; };
 let hover = null, figHover = null, autoAt = 3, brow = 0, blinkAt = 2.5, blink = [1, 1], blinkT = -1, winkEye = -1, sac = { x: 0, y: 0, t: 0 }, gaze = { x: 0, y: 0 };
 const doBlink = (eye = -1) => { blinkT = 0; winkEye = eye; };
+/* Cada quien con su voz: al tocarlo suena lo suyo, desde el lado de la pantalla en que está */
+const VOZ = { rey: 'perro', elefL: 'elefantito', elefR: 'elefantito', bolaL: 'estrellas', bolaR: 'estrellas', pista: 'estrellas', puttiL: 'angelitos', puttiR: 'angelitos', mano: 'nino', boteL: 'monito', boteR: 'mj' };
+const VOZ_FIG = ['trompeta', 'trompeta', 'trompeta', 'trompeta', 'payaso', 'payaso', 'platillos', 'platillos', 'platillos', 'flauta', 'flauta', 'sax', 'farol', 'farol', 'farol', 'farol', 'estrellas', 'estrellas', 'medallon', 'medallon', 'arpa', 'arpa', 'mj', 'zorro', 'ave', 'colibri', 'colibri', 'rana'];
+const say = (who, pan = ptr.x) => document.dispatchEvent(new CustomEvent('mj:voz', { detail: { who, pan: pan * 0.7 } }));
+const wink = (eye) => { doBlink(eye); say('michael', 0); };                // si lo haces parpadear, suelta su «hee-hee»
 canvas.addEventListener('click', () => {
   ray.setFromCamera(v2.set(ptr.x, ptr.y), camera); const p = pick();
-  if (p) { p.vel += 5.2; kick(p); p.wx += (Math.random() - 0.5) * 4; p.wy += 7 * (ptr.x < 0 ? 1 : -1); return; }
-  const [x, y] = toPx(planeAt(-0.6), -0.6); if (x > 360 && x < 725 && y > 275 && y < 395) { doBlink(x < 545 ? 0 : 1); return; }
-  const g = figAt(); if (g) kick(g);
+  if (p) { say(VOZ[p.n] || p.n); p.vel += 5.2; kick(p); p.wx += (Math.random() - 0.5) * 4; p.wy += 7 * (ptr.x < 0 ? 1 : -1); return; }
+  const [x, y] = toPx(planeAt(-0.6), -0.6); if (x > 360 && x < 725 && y > 275 && y < 395) { wink(x < 545 ? 0 : 1); return; }
+  const g = figAt(); if (g) { say(VOZ_FIG[figs.indexOf(g)]); kick(g); }
 });
-canvas.addEventListener('keydown', (e) => { const k = { ArrowLeft: [-0.5, 0], ArrowRight: [0.5, 0], ArrowUp: [0, 0.5], ArrowDown: [0, -0.5] }[e.key]; if (k && !(e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); ptr.x = clamp(ptr.x + k[0], -1, 1); ptr.last = performance.now(); ptr.inside = true; } if (e.key === 'Enter') doBlink(1); });
+canvas.addEventListener('keydown', (e) => { const k = { ArrowLeft: [-0.5, 0], ArrowRight: [0.5, 0], ArrowUp: [0, 0.5], ArrowDown: [0, -0.5] }[e.key]; if (k && !(e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); ptr.x = clamp(ptr.x + k[0], -1, 1); ptr.last = performance.now(); ptr.inside = true; } if (e.key === 'Enter' && !e.repeat) wink(1); });
 
 /* ------------------------------------------------------------ Guion de entrada: segundos desde el punto de «Dangerous» en que arranca el reproductor */
 const SONG0 = 21.13, BEAT = 0.5313;                                      // primer golpe y duración del pulso de «Dangerous»
