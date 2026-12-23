@@ -2024,3 +2024,63 @@ body.lyr-full > *:not(.lyr):not(.cursor-dot):not(.cursor-glow):not(#trail) { vis
   .lyr.is-fs.is-video .lyr-main { height: 36vh; transform: translate3d(0, -58px, 0); } .lyr.is-fs.is-video .lyr-list { padding-top: 5vh; font-size: 1.4rem; } .lyr.is-fs.is-video button.lyr-es-btn { bottom: 66px; }
 }
 @media (prefers-reduced-motion: reduce) { .lyr.is-fs .lyr-cover, .lyr.is-video .lyr-video { animation: none !important; } }
+
+/* ---- v13 · Celular: la foto entera y, debajo, su texto ---- */
+@media (max-width: 767.98px) {
+  /* portada de cada página */
+  .stage-hero, .stage-hero.sh-compact { display: block; height: auto; min-height: 0; padding: 72px 0 0; }
+  .stage-hero.sh-home { padding-top: 0; }
+  .sh-scene { position: relative; inset: auto; z-index: 0; overflow: visible; perspective: none; }
+  .sh-rig { position: relative; inset: auto; transform: none !important; transform-style: flat; }
+  .sh-back { inset: -20% -10% -120%; transform: none !important; }
+  .sh-photo { position: relative; inset: auto; box-shadow: 0 30px 60px -30px #000; }
+  .sh-photo::after, .stage-hero .sh-shade, .stage-hero .sh-frame { display: none; }
+  .sh-img { position: static; display: block; height: auto; transform: none !important; }
+  .stage-hero .sh-copy { padding: 26px 22px 48px; transform: none !important; opacity: 1 !important; }
+  /* tarjetas de las salas */
+  .portal { height: auto; min-height: 0; padding: 0; }
+  .portal::before { display: none; }
+  .portal-bg { position: relative; inset: auto; z-index: 0; width: 100%; aspect-ratio: var(--ar, 4 / 3); opacity: 1; transform: none !important; }
+  .portal-num { display: block; padding: 18px 20px 0; }
+  .portal-body { position: static; padding: 6px 20px 22px; }
+  /* galería */
+  .gallery figure { aspect-ratio: auto; background: var(--surface); }
+  .gallery figure img { display: block; height: auto; aspect-ratio: auto; transform: none !important; }
+  .gallery figure img[src*="portrait"] { aspect-ratio: 2.15; object-fit: cover; }
+  .gallery figcaption { position: static; padding: 12px 16px 14px; background: none; }
+  /* frases sobre foto */
+  .band:has(.band-bg[style*="--ar"]) { display: block; min-height: 0; padding: 0 0 60px; }
+  .band:has(.band-bg[style*="--ar"])::before { display: none; }
+  .band-bg[style*="--ar"] { position: relative; inset: auto; z-index: 0; width: 100%; aspect-ratio: var(--ar); opacity: 1; transform: none !important; translate: none !important; margin-bottom: 36px; }
+  /* tarjetas de época */
+  .eband-row, .eband-7 .eband-row { display: block; columns: 2; column-gap: 12px; perspective: none; }
+  .eband-3 .eband-row { columns: 1; }
+  .ecard, .eband-3 .ecard, .ecard:nth-child(even) { display: inline-block; width: 100%; aspect-ratio: auto; margin: 0 0 12px; break-inside: avoid; transform: none !important; vertical-align: top; }
+  .ecard::after { display: none; }
+  .ecard img, .ecard:hover img { position: static; display: block; width: 100%; height: auto; filter: none; transform: none; }
+  .ecard-cap { position: static; padding: 12px 14px 14px; transform: none; }
+  /* fotos panorámicas con texto */
+  .ambient { display: block; min-height: 0; padding: 0 0 64px; }
+  .ambient::before, .ambient-copy::before { display: none; }
+  .ambient-fig { position: relative; left: auto; top: auto; z-index: 0; width: 100%; transform: none; }
+  .ambient-fig img { width: 100%; max-height: none; opacity: 1; transform: none !important; -webkit-mask-image: none; mask-image: none; }
+  .ambient-fig img[src*="sunglasses-wide"] { aspect-ratio: 3 / 2; object-fit: cover; object-position: 62% 50%; }
+  .ambient-copy { padding-top: 34px; }
+  /* videoclip destacado de MJ Music */
+  .vfeat { aspect-ratio: auto; background: var(--surface); }
+  .vfeat img, .vfeat:hover img { position: static; display: block; height: auto; transform: none; }
+  .vf-shade { display: none; }
+  .vf-txt { position: static; padding: 14px 84px 16px 16px; }
+  .vf-play { top: auto; bottom: 16px; right: 16px; }
+  /* sala de cine: el video libre; título y mandos debajo */
+  .theater-screen:not(:fullscreen) { display: flex; flex-direction: column; aspect-ratio: auto; background: #0b0910; }
+  .theater-screen:not(:fullscreen) video { position: relative; inset: auto; height: auto; aspect-ratio: 16 / 9; }
+  .theater-screen:not(:fullscreen) .theater-shade { bottom: auto; aspect-ratio: 16 / 9; background: none; }
+  .theater-screen:not(:fullscreen) .theater-big { top: 0; margin-top: calc(28.1% - 28px); }
+  .theater-screen:not(:fullscreen) .theater-info { position: relative; inset: auto; order: 1; padding: 14px 16px 2px; opacity: 1 !important; }
+  .theater-screen:not(:fullscreen) .theater-info p:last-child { display: block; }
+  .theater-screen:not(:fullscreen) .theater-bar { position: relative; inset: auto; order: 2; margin: 10px 12px 12px; opacity: 1; transform: none; }
+}
+.vf-txt b { color: #fff; }   /* el título salía negro sobre negro */
+/* si el teléfono no puede con el 3D, la imagen fija también enseña los dos ojos con aire a los lados */
+@media (orientation: portrait) { .h3d--fallback .h3d-poster { height: 84%; -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); } }

@@ -243,7 +243,8 @@
     audio.addEventListener('volumechange', () => { vid.volume = audio.volume; vid.muted = audio.muted; });
     $('.lyr-vid-btn', el).addEventListener('click', () => (UI.video || UI.want ? toSongMode(true) : toVideo()));
     $('.lyr-tools', el).addEventListener('click', (e) => { if (e.detail) box.focus({ preventScroll: true }); });   // tras un clic, la barra espaciadora vuelve a ser pausa
-    $('.lyr-art', el).addEventListener('click', () => { if (UI.video) toggle(); });
+    let woke = false; el.addEventListener('pointerdown', () => { woke = el.classList.contains('is-idle'); }, { capture: true, passive: true });   // con los mandos escondidos, el primer toque solo los trae de vuelta
+    $('.lyr-art', el).addEventListener('click', () => { if (UI.video && !woke) toggle(); });
     audio.addEventListener('play', () => { if (!UI.open) return; if (UI.want && UI.next) { UI.next = false; toVideo(0); } else if (UI.video) toSongMode(false); });
     vid.addEventListener('ended', () => { $('#nextBtn').click(); });
     vid.addEventListener('waiting', () => el.classList.add('is-wait')); vid.addEventListener('playing', () => el.classList.remove('is-wait')); vid.addEventListener('timeupdate', () => { if (UI.video && !vid.seeking && vid.readyState > 2) el.classList.remove('is-wait'); });

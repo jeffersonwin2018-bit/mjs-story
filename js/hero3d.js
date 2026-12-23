@@ -610,7 +610,7 @@ const frame = (now) => {
 
   /* cursor suavizado; en reposo la escena respira sola */
   const dark = gate || (phase === 'show' && t < BEAT0);                    // solo los ojos: sin cursor miran de frente
-  const idle = now - ptr.last > (touch ? 2200 : 5000) && (dark || !(ptr.tilt && now - ptr.tilt < 500));
+  const idle = (dark && touch) || now - ptr.last > (touch ? 2200 : 5000) && (dark || !(ptr.tilt && now - ptr.tilt < 500));
   const ix = idle ? (dark ? 0 : Math.sin(clock * 0.42) * 0.62) : ptr.x, iy = idle ? (dark ? 0 : Math.sin(clock * 0.31 + 1) * 0.4) : ptr.y;
   ptr.sx = lerp(ptr.sx, ix, k(4.2)); ptr.sy = lerp(ptr.sy, iy, k(4.2));
 
@@ -620,7 +620,8 @@ const frame = (now) => {
   H.y = lerp(home.y, lerp(home.y, downY, 0.8), a);                        // el punto de vista de reposo acompaña la bajada: nada se deforma
   const amp = (reduce ? 0 : 1) * (1 - b * 0.82), ax = (portrait ? 0.95 : 1.45) * amp, ay = (portrait ? 0.7 : 0.75) * amp;
   let bx = lerp(0, 0.02, b), by = lerp(lerp(home.y, downY, a), -1.75, b), bz = lerp(lerp(D, D - 1.7, a), -1.1, b * b * (3 - 2 * b));
-  const gz = portrait ? 8.6 : 6.4; const gy = eyeY - (portrait ? 1.1 : 0.62);
+  // a solas con la mirada: la distancia sale del ancho real, así los dos ojos caben enteros con aire a los lados en cualquier celular
+  const vhD = 2 * Math.tan(camera.fov * Math.PI / 360), gz = Math.max(portrait ? 8.6 : 6.4, 4.5 / (vhD * camera.aspect) - 0.6); const gy = eyeY - (portrait ? 0.139 * vhD * (gz + 0.6) : 0.62);
   bx = lerp(0.03, bx, pull); by = lerp(gy, by, pull); bz = lerp(gz - (phase === 'show' && !rushed ? smooth(t / BEAT0) * 0.9 : 0), bz, pull);
   const tx = bx + ptr.sx * ax * lerp(0.35, 1, pull), ty = by + ptr.sy * ay * lerp(0.35, 1, pull);
   if (!cam.ready) { cam.x = tx; cam.y = ty; cam.z = bz; cam.ready = true; }
