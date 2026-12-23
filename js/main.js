@@ -237,10 +237,22 @@
   const letterGroups = splitEls.map((el) => splitText(el));
 
   const intro = $('#intro');
+  // Corte musical de la bienvenida: calma, 4 compases de «Dangerous» y un Hee-Hee final (13,6 s, una sola vez)
+  const introAudio = $('#stage3d') && intro ? Object.assign(new Audio('assets/audio/dangerous-intro.mp3'), { preload: 'auto' }) : null;
+  let introFade = 0;
+  const stopIntroAudio = (ms = 500) => {
+    if (!introAudio || introAudio.paused || introFade) return;
+    const v = introAudio.volume, t0 = performance.now();
+    introFade = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); introAudio.volume = v * (1 - k); if (k >= 1) { clearInterval(introFade); introFade = 0; introAudio.pause(); } }, 30);
+  };
+  document.addEventListener('play', (e) => { if (e.target !== introAudio) stopIntroAudio(); }, true);   // si suena otra cosa, cede el paso
+  soundBtn?.addEventListener('click', () => { if (!SFX.on) stopIntroAudio(200); });
+  // Avisa al héroe 3D de que empieza la función
+  const heroEnter = (detail = {}) => { window.MJ_ENTER = detail; document.dispatchEvent(new CustomEvent('mj:enter', { detail })); };
   const runIntro = () => new Promise((res) => {
     if (!intro) { res(); return; }
     if (!motion || sess.get('mj-intro', false)) { intro.remove(); res(); return; }
-    body.style.overflow = 'hidden';
+    body.style.overflow = 'hidden'; document.documentElement.classList.add('is-gate');
     const count = $('#introCount'), line = $('#introLine i'), actions = $('#introActions'), logo = $('#introLogo');
     const o = { v: 0 };
     G.timeline()
@@ -253,11 +265,12 @@
       sess.set('mj-intro', true);
       SFX.unlock();
       SFX.setEnabled(withSound); paintSound();
-      if (withSound) { SFX.swell(); SFX.heehee(); }
-      G.timeline({ onComplete: () => { intro.remove(); body.style.overflow = ''; res(); } })
-        .to(actions, { opacity: 0, y: 20, duration: 0.3 })
-        .to(logo, { scale: 1.6, opacity: 0, duration: 0.8, ease: 'power3.in' }, 0)
-        .to(intro, { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut' }, 0.3);
+      if (withSound && introAudio) { introAudio.volume = 0.85; introAudio.play().then(() => heroEnter({ audio: introAudio })).catch(() => heroEnter()); } else heroEnter();
+      intro.style.pointerEvents = 'none';
+      G.timeline()
+        .to(actions, { opacity: 0, y: 16, duration: 0.4 })
+        .to(intro, { opacity: 0, duration: 0.7, ease: 'power2.out' }, 0.1)
+        .add(() => { intro.remove(); body.style.overflow = ''; document.documentElement.classList.remove('is-gate'); res(); }, withSound ? 3.6 : 0.8);   // la interfaz entra tras el primer golpe
     };
     $('#introSound').addEventListener('click', () => enter(true));
     $('#introSilent').addEventListener('click', () => enter(false));
@@ -300,6 +313,7 @@
       await runIntro();
     } else {
       intro?.remove();
+      setTimeout(heroEnter, motion ? 350 : 0);
       await curtainOpen();
     }
     enterPage();
@@ -1726,8 +1740,8 @@
   if (cf && ALBUMS.length) {
     const cards = $$('.cf-item', cf);
     const detail = $('#albumDetail');
+    const fromLink = ALBUMS.some((a) => '#' + a.id === location.hash) && performance.getEntriesByType('navigation')[0]?.type === 'navigate';
     let idx = Math.max(0, ALBUMS.findIndex((a) => '#' + a.id === location.hash));
-    if (idx < 0) idx = 0;
 
     let first = true;
     const layout = () => {
@@ -1797,6 +1811,15 @@
     addEventListener('hashchange', () => { const i = ALBUMS.findIndex((a) => '#' + a.id === location.hash); if (i > -1) go(i, false); });
     if (motion) G.set(cards, { y: 160, opacity: 0, rotationX: 40 });
     layout(); render();
+    // Si se llega con el enlace de un álbum (discografia.html#dangerous), la página se abre delante de ese disco
+    if (fromLink) {
+      let moved = false;
+      const mark = () => { moved = true; };
+      ['wheel', 'touchstart', 'keydown'].forEach((ev) => addEventListener(ev, mark, { once: true, passive: true }));
+      const toAlbum = () => { if (!moved) scrollTo({ top: Math.max(0, cf.getBoundingClientRect().top + scrollY - ($('.navbar-glass')?.offsetHeight || 80) - 12), behavior: 'instant' }); };
+      toAlbum();
+      if (document.readyState !== 'complete') addEventListener('load', () => requestAnimationFrame(toAlbum), { once: true });
+    }
   }
 
 

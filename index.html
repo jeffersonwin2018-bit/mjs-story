@@ -52,49 +52,27 @@
     </nav>
   </header>
 
-  <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Bienvenida a MJ's Story">
-    <div class="vbg vbg-intro" data-video data-start="0" data-end="0" style="background-image:url('assets/video/web/poster-intro.jpg')" aria-hidden="true"><video muted playsinline preload="none" poster="assets/video/web/poster-intro.jpg" data-src="assets/video/web/intro-montage.mp4" disablepictureinpicture aria-hidden="true" tabindex="-1"></video><div class="vbg-shade"></div><div class="vbg-grain"></div></div>
+  <div class="intro intro-dng" id="intro" role="dialog" aria-modal="true" aria-label="Bienvenida a MJ's Story">
     <div class="intro-inner">
       <img class="intro-logo" id="introLogo" src="assets/img/mj-logo-gold.png" width="150" height="159" alt="Logo de Michael Jackson">
       <div class="intro-line" id="introLine"><i></i></div>
       <div class="intro-count" id="introCount" aria-hidden="true">000</div>
       <div class="intro-actions" id="introActions">
-        <button type="button" class="btn-liquid" id="introSound" data-sfx="none"><span>Entrar con sonido</span><i class="bi bi-volume-up-fill" aria-hidden="true"></i></button>
+        <button type="button" class="btn-liquid" id="introSound" data-sfx="none"><span>Entrar con música</span><i class="bi bi-volume-up-fill" aria-hidden="true"></i></button>
         <button type="button" class="link-quiet" id="introSilent" data-sfx="none">Entrar sin sonido</button>
-        <p class="intro-hint">Experiencia recomendada con audio</p>
       </div>
     </div>
-    <div class="vctrls vctrls-intro"><button type="button" class="vbtn vpause" aria-label="Pausar video de fondo" data-sfx="none"><i class="bi bi-pause-fill" aria-hidden="true"></i></button><button type="button" class="vbtn vsound" aria-pressed="false" aria-label="Activar audio del video" data-sfx="none"><i class="bi bi-volume-mute-fill" aria-hidden="true"></i><span>Audio del video: apagado</span></button></div>
   </div>
 
   <main id="contenido">
-    <section id="inicio" class="h3d" aria-labelledby="heroTitle">
-      <canvas id="stage3d" class="h3d-canvas" tabindex="0" role="img" aria-label="«La Mirada», escena 3D interactiva: un gran ojo con iris de vinilo y párpados de lentejuelas, rodeado de ojos pequeños que parpadean y siguen el cursor. Usa las flechas para dirigir la mirada y Enter para que guiñe."></canvas>
-      <img class="h3d-poster" src="assets/img/hero-mirada.jpg" width="1600" height="900" alt="" aria-hidden="true">
-      <div class="h3d-vignette" aria-hidden="true"></div>
-      <div class="vbg-grain" aria-hidden="true"></div>
-      <div class="h3d-loader" id="h3dLoader" aria-hidden="true"><span>Despertando la obra</span></div>
-
-      <div class="container h3d-copy">
-        <p class="eyebrow" data-enter>The King of Pop · Experience &amp; Archive</p>
-        <h1 class="sh-title split split-gold glow-title" id="heroTitle">MJ'S STORY</h1>
-        <p class="welcome-line" data-enter><span class="wl-a">Welcome to the Michael Jackson's Story</span> <span class="wl-dash" aria-hidden="true">—</span> <em class="wl-b">Let's live the experience of the King of Pop together.</em></p>
-        <div class="d-flex flex-column flex-sm-row gap-3 hero-cta" data-enter>
-          <a href="discografia.html" class="btn-liquid"><span>Comenzar la experiencia</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
-          <a href="musica.html" class="btn-ghost"><i class="bi bi-vinyl-fill me-2" aria-hidden="true"></i>Abrir MJ Music</a>
-        </div>
+    <section id="inicio" class="h3d dng" aria-labelledby="heroTitle">
+      <div class="dng-stick">
+        <canvas id="stage3d" class="h3d-canvas" tabindex="0" role="img" aria-label="Portada del álbum Dangerous de Michael Jackson, ilustrada por Mark Ryden, convertida en una escena 3D interactiva: sus ojos siguen el cursor y parpadean tras la máscara dorada."></canvas>
+        <img class="h3d-poster" src="assets/img/hero-dangerous.jpg" width="1600" height="900" alt="" aria-hidden="true">
+        <div class="dng-vig" aria-hidden="true"></div>
+        <h1 class="visually-hidden" id="heroTitle">MJ's Story · Michael Jackson · Dangerous</h1>
+        <a href="discografia.html#dangerous" class="dng-album is-off" id="dngAlbum"><span>Ir al álbum Dangerous</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
       </div>
-
-      <aside class="h3d-card" aria-label="Pieza en exhibición" data-enter>
-        <p class="h3d-card-k">Obra 001 · En vivo</p>
-        <p class="h3d-card-t">La Mirada</p>
-        <p class="h3d-card-d">Muévete y te siguen. Toca un ojo o arrastra la obra.</p>
-        <div class="h3d-card-a">
-          <button type="button" class="h3d-chip" id="h3dSpin" data-sfx="none"><i class="bi bi-eye" aria-hidden="true"></i> Guiñar</button>
-          <a class="h3d-chip" href="musica.html"><i class="bi bi-vinyl" aria-hidden="true"></i> Ponerle música</a>
-        </div>
-      </aside>
-      <div class="sh-cue" aria-hidden="true"><span>Desliza</span><i></i></div>
     </section>
     <section class="stats-strip" aria-label="Datos destacados">
       <div class="container">

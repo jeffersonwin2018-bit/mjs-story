@@ -1797,3 +1797,38 @@ body { padding-bottom: calc(var(--player-h) + var(--safe-b)); }
 @media (max-width: 575.98px) { .h3d-copy { align-self: flex-end; } }
 @media (max-width: 575.98px) { .stage-hero .sh-title { font-size: clamp(2.1rem, 10.8vw, 4rem); } }
 .h3d-card { transition: border-color .6s var(--ease-out), box-shadow .6s var(--ease-out); }   /* GSAP anima el transform: sin transición CSS encima */
+
+
+/* =============================================================================
+   v10 · HÉROE «DANGEROUS» EN 3D (js/hero3d.js) · la portada ocupa toda la pantalla
+============================================================================= */
+.h3d.dng { display: block; min-height: 0; height: 300vh; height: 300svh; overflow: visible; background: #030305; }
+.dng-stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #030305; }
+.dng .h3d-canvas { cursor: default; touch-action: pan-y; transition: opacity .9s ease; }
+.dng .h3d-poster { z-index: 0; object-position: 50% 30%; }
+.dng-vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 78% 82% at 50% 46%, transparent 62%, rgba(3,3,5,.55) 100%), linear-gradient(0deg, rgba(3,3,5,.6), transparent 20%); }
+.dng-album { position: absolute; z-index: 3; left: 50%; bottom: calc(var(--player-h, 80px) + var(--safe-b, 0px) + 22px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 20px; border: 1px solid rgba(244,213,141,.38); border-radius: 999px; background: rgba(8,6,10,.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #f7e6bd; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: background .3s, color .3s, border-color .3s, visibility .7s, opacity .7s, transform .7s cubic-bezier(.16,1,.3,1); }
+.dng-album i { transition: transform .3s; }
+@media (hover: hover) { .dng-album:hover { background: var(--gold); border-color: var(--gold); color: #120e05; } .dng-album:hover i { transform: translateX(4px); } }
+.dng-album:active, .dng-album:focus-visible { background: var(--gold); border-color: var(--gold); color: #120e05; }
+.dng-album.is-off { opacity: 0; visibility: hidden; transform: translate(-50%, 14px); }
+.h3d--fallback.dng { height: 100vh; height: 100svh; }
+.h3d--fallback .h3d-poster { opacity: 1; }
+/* Bienvenida: la escena a oscuras se ve detrás; solo están los ojos y la entrada */
+.intro.intro-dng { place-items: end center; padding: 24px 20px calc(9vh + env(safe-area-inset-bottom, 0px)); background: linear-gradient(0deg, rgba(3,3,5,.82), transparent 44%); }
+.intro-dng .intro-logo { display: none; }
+.intro-dng .intro-line { margin-top: 0; }
+.intro-dng .intro-actions { margin-top: 18px; }
+.is-gate .navbar-glass, .is-gate .player, .is-gate .npanel { opacity: 0 !important; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .h3d.dng { height: 100vh; height: 100svh; } }
+@media (max-width: 575.98px) { .h3d.dng { height: 260vh; height: 260svh; } .dng-album { font-size: .68rem; padding: 0 16px; bottom: calc(var(--player-h, 72px) + var(--safe-b, 0px) + 16px); } }
+
+/* Sobre la portada, la barra superior se vuelve transparente para no tapar la corona */
+html:has(.dng) .navbar-glass { transition: background .4s, border-color .4s; }
+html.hero-top .navbar-glass { background: linear-gradient(180deg, rgba(3,3,5,.92) 20%, rgba(3,3,5,.62) 62%, rgba(3,3,5,0)) border-box no-repeat !important; border-color: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; }
+@media (min-width: 992px) { html.hero-top .navbar-glass .nav-link { text-shadow: 0 1px 10px #000, 0 0 3px #000; color: #efe6d6; } html.hero-top .navbar-glass .nav-link.active { color: var(--gold-light); } .dng-album { left: clamp(20px, 3vw, 44px); transform: none; } .dng-album.is-off { transform: translateY(14px); } }
+/* Celular en horizontal: el botón se aparta para no tapar la cara */
+@media (max-width: 991.98px) and (max-height: 500px) { .dng-album { left: calc(16px + env(safe-area-inset-left, 0px)); transform: none; bottom: calc(var(--player-h, 72px) + var(--safe-b, 0px) + 10px); } .dng-album.is-off { transform: translateY(14px); } }
+.is-gate .dng-album { opacity: 0 !important; visibility: hidden !important; }
+/* La imagen de respaldo nunca debe interceptar toques: van a la escena 3D */
+.dng .h3d-poster { pointer-events: none; }
