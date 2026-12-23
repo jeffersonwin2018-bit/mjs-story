@@ -688,6 +688,6 @@ await renderer.compileAsync(scene, camera).catch(() => {});
 renderer.render(scene, camera);
 hero.classList.add('h3d--ready'); document.documentElement.classList.add('hero-ready');
 last = performance.now();
-renderer.setAnimationLoop((now) => { if (visible && !document.hidden) frame(now); else last = now; });
+renderer.setAnimationLoop((now) => { if (visible && !document.hidden && !document.body.classList.contains('lyr-open')) frame(now); else last = now; });
 // ayuda de pruebas y para otras partes de la web
 window.MJ_HERO = { blink: doBlink, hold: null, get phase() { return phase; }, get fps() { return 1000 / ft; }, get hover() { return hover?.n || (figHover ? 'figura ' + figs.indexOf(figHover) : null); }, get t() { return showT; }, get gaze() { return [gaze.x, gaze.y]; }, get beat() { return U.uBeat.value; }, get dpr() { return dpr; } };

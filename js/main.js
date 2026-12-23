@@ -809,6 +809,7 @@
       <div class="np-meta">
         <div class="np-titles"><h2 class="np-title">${esc(t.title)}</h2><p class="np-artist">Michael Jackson · <a href="discografia.html#${esc(t.albumId)}">${esc(t.album)}</a></p></div>
         <div class="np-actions">
+          <button type="button" class="np-ico np-sing" data-lyrics aria-label="Ver la letra para cantar"><i class="bi bi-mic-fill" aria-hidden="true"></i></button>
           <button type="button" class="np-ico np-like${isLiked(t.key) ? ' is-on' : ''}" data-like="${esc(t.key)}" aria-pressed="${isLiked(t.key)}" aria-label="Me gusta"><i class="bi ${isLiked(t.key) ? 'bi-heart-fill' : 'bi-heart'}" aria-hidden="true"></i></button>
           <button type="button" class="np-ico" data-more="${esc(t.key)}" aria-haspopup="menu" aria-label="Agregar a una lista o a la cola"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
         </div>
