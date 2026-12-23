@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>MJ&#x27;s Story · The King of Pop Experience &amp; Archive</title>
   <meta name="description" content="MJ&#x27;s Story: museo digital, discografía interactiva y tienda de coleccionables dedicada a Michael Jackson, el Rey del Pop.">
   <meta name="theme-color" content="#07060a">
@@ -14,8 +14,6 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="css/styles.css">
   <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__mjReady)document.documentElement.classList.add('no-gsap')},6000);</script>
-  
-  <link rel="preload" href="assets/3d/crystal-glove.glb" as="fetch" type="model/gltf-binary" crossorigin>
 </head>
 <body data-page="index.html">
   <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
@@ -71,11 +69,11 @@
 
   <main id="contenido">
     <section id="inicio" class="h3d" aria-labelledby="heroTitle">
-      <canvas id="stage3d" class="h3d-canvas" tabindex="0" role="img" aria-label="Escena 3D interactiva: el guante de cristales de Michael Jackson flota sobre una pista de baile que se ilumina. Arrastra o usa las flechas para girarlo; pulsa Enter o haz clic sobre él para escuchar su Hee-Hee."></canvas>
-      <img class="h3d-poster" src="assets/img/shop/glove.webp" width="1200" height="896" alt="" aria-hidden="true">
+      <canvas id="stage3d" class="h3d-canvas" tabindex="0" role="img" aria-label="«La Mirada», escena 3D interactiva: un gran ojo con iris de vinilo y párpados de lentejuelas, rodeado de ojos pequeños que parpadean y siguen el cursor. Usa las flechas para dirigir la mirada y Enter para que guiñe."></canvas>
+      <img class="h3d-poster" src="assets/img/hero-mirada.jpg" width="1600" height="900" alt="" aria-hidden="true">
       <div class="h3d-vignette" aria-hidden="true"></div>
       <div class="vbg-grain" aria-hidden="true"></div>
-      <div class="h3d-loader" id="h3dLoader" aria-hidden="true"><span>Afinando el escenario</span><b>000</b></div>
+      <div class="h3d-loader" id="h3dLoader" aria-hidden="true"><span>Despertando la obra</span></div>
 
       <div class="container h3d-copy">
         <p class="eyebrow" data-enter>The King of Pop · Experience &amp; Archive</p>
@@ -88,16 +86,14 @@
       </div>
 
       <aside class="h3d-card" aria-label="Pieza en exhibición" data-enter>
-        <p class="h3d-card-k">Pieza 001 · En exhibición</p>
-        <p class="h3d-card-t">El guante de cristales</p>
-        <p class="h3d-card-d">Motown 25, 1983: un solo guante blanco y el primer <em>moonwalk</em> televisado cambiaron el pop para siempre.</p>
+        <p class="h3d-card-k">Obra 001 · En vivo</p>
+        <p class="h3d-card-t">La Mirada</p>
+        <p class="h3d-card-d">Muévete y te siguen. Toca un ojo o arrastra la obra.</p>
         <div class="h3d-card-a">
-          <button type="button" class="h3d-chip" id="h3dSpin" data-sfx="none"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Girar</button>
-          <a class="h3d-chip" href="tienda.html"><i class="bi bi-bag" aria-hidden="true"></i> Réplica en tienda</a>
+          <button type="button" class="h3d-chip" id="h3dSpin" data-sfx="none"><i class="bi bi-eye" aria-hidden="true"></i> Guiñar</button>
+          <a class="h3d-chip" href="musica.html"><i class="bi bi-vinyl" aria-hidden="true"></i> Ponerle música</a>
         </div>
       </aside>
-
-      <p class="h3d-hint" aria-hidden="true"><i class="bi bi-hand-index-thumb"></i> Arrastra para girar · Toca el guante · Recorre la pista</p>
       <div class="sh-cue" aria-hidden="true"><span>Desliza</span><i></i></div>
     </section>
     <section class="stats-strip" aria-label="Datos destacados">
