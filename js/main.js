@@ -19,6 +19,7 @@
 ============================================================================= */
 (() => {
   'use strict';
+  if (/Android/.test(navigator.userAgent) && /FBAN|FBAV|FB_IAB|Instagram/.test(navigator.userAgent)) document.documentElement.classList.add('in-app');   // su ventana ya descuenta la barra del teléfono
   window.__mjReady = true;
 
   /* ------------------------------------------------------------ 1. UTILIDADES */
@@ -894,7 +895,7 @@
   const renderLib = () => {
     if (!NP.lib) return;
     NP.lib.innerHTML = `
-      <form class="pl-new" id="plNew" autocomplete="off"><label class="visually-hidden" for="plName">Nombre de la nueva lista</label><input id="plName" class="field" type="text" maxlength="40" placeholder="Nueva lista de reproducción…"><button type="submit" class="btn-add">Crear</button></form>
+      <form class="pl-new" id="plNew" autocomplete="off"><label class="visually-hidden" for="plName">Nombre de la nueva lista</label><input id="plName" class="field" type="text" maxlength="40" placeholder="${matchMedia('(max-width: 767.98px)').matches ? 'Nueva lista…' : 'Nueva lista de reproducción…'}"><button type="submit" class="btn-add">Crear</button></form>
       <ul class="pl-list">${plRow('liked', 'Canciones que me gustan', liked, true)}${lists.map((l) => plRow(l.id, l.name, l.keys, false)).join('')}</ul>
       ${lists.length ? '' : '<p class="np-hint">Crea tu primera lista y añade canciones con el botón ＋ de cada pista.</p>'}`;
   };
@@ -927,6 +928,7 @@
   /* ----- Menú contextual de una canción ----- */
   let menuKey = null;
   const closeMenu = () => { if (NP.menu && !NP.menu.hidden) { NP.menu.hidden = true; menuKey = null; } };
+  const rowStory = (key) => document.querySelector(`.mp-rowwrap[data-key="${CSS.escape(key)}"] [data-story]`);   // en celular, el videoclip y la historia viven en este menú
   const openMenu = (key, anchor) => {
     const t = byKey.get(key); if (!t) return;
     menuKey = key;
@@ -935,6 +937,8 @@
       <button type="button" role="menuitem" data-m="next"><i class="bi bi-skip-forward-fill" aria-hidden="true"></i> Reproducir a continuación</button>
       <button type="button" role="menuitem" data-m="queue"><i class="bi bi-list-ol" aria-hidden="true"></i> Agregar a la cola</button>
       <button type="button" role="menuitem" data-m="like"><i class="bi ${isLiked(key) ? 'bi-heart-fill' : 'bi-heart'}" aria-hidden="true"></i> ${isLiked(key) ? 'Quitar de Me gusta' : 'Me gusta'}</button>
+      ${clipOf(t) ? '<button type="button" role="menuitem" class="pm-cel" data-m="clip"><i class="bi bi-camera-video" aria-hidden="true"></i> Ver videoclip</button>' : ''}
+      ${rowStory(key) ? '<button type="button" role="menuitem" class="pm-cel" data-m="story"><i class="bi bi-journal-richtext" aria-hidden="true"></i> Historia de la canción</button>' : ''}
       <hr><p class="pm-sub">Agregar a una lista</p>
       ${lists.map((l) => `<button type="button" role="menuitem" data-m="pl" data-id="${esc(l.id)}"><i class="bi ${l.keys.includes(key) ? 'bi-check2-square' : 'bi-plus-square'}" aria-hidden="true"></i> ${esc(l.name)}</button>`).join('')}
       <form class="pm-new" data-m="new"><input class="field" type="text" maxlength="40" placeholder="Nueva lista…" aria-label="Nombre de la nueva lista"><button type="submit" class="btn-add">＋</button></form>`;
@@ -942,6 +946,7 @@
     const r = anchor.getBoundingClientRect(), w = NP.menu.offsetWidth, h = NP.menu.offsetHeight;
     let x = Math.min(innerWidth - w - 10, Math.max(10, r.right - w)), y = r.bottom + 8;
     if (y + h > innerHeight - 100) y = Math.max(10, r.top - h - 8);
+    y = Math.max(10, Math.min(y, innerHeight - h - 10));
     NP.menu.style.left = `${x}px`; NP.menu.style.top = `${y}px`;
     if (motion) G.fromTo(NP.menu, { opacity: 0, y: 8, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: 'expo.out' });
     $('button', NP.menu)?.focus();
@@ -1290,6 +1295,8 @@
       if (m === 'next') { queueNext(k); closeMenu(); }
       if (m === 'queue') { queueAdd(k); closeMenu(); }
       if (m === 'like') { toggleLike(k); closeMenu(); }
+      if (m === 'clip') { closeMenu(); window.MJ.openClip(slugOf(byKey.get(k))); }
+      if (m === 'story') { const s = rowStory(k); closeMenu(); if (s) { s.click(); s.closest('.mp-rowwrap').scrollIntoView({ block: 'start', behavior: motion ? 'smooth' : 'auto' }); } }
       if (m === 'pl') { addToList(b.dataset.id, k); openMenu(k, document.querySelector(`[data-more="${CSS.escape(k)}"]`) || NP.menu); }
     });
     NP.menu?.addEventListener('submit', (e) => {

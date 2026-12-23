@@ -2084,3 +2084,65 @@ body.lyr-full > *:not(.lyr):not(.cursor-dot):not(.cursor-glow):not(#trail) { vis
 .vf-txt b { color: #fff; }   /* el título salía negro sobre negro */
 /* si el teléfono no puede con el 3D, la imagen fija también enseña los dos ojos con aire a los lados */
 @media (orientation: portrait) { .h3d--fallback .h3d-poster { height: 84%; -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); } }
+
+/* ---- v14 · Celular: listas de canciones legibles y ajustes ---- */
+.neon-fig img { height: auto; }   /* salía estirada: tenía alto fijo */
+.pm-cel { display: none !important; }
+.skip-link:not(:focus) { transform: translateY(-300%); }   /* con la letra del teléfono agrandada se asomaba */
+
+/* MJ Music: carátula, título entero y duración; a la derecha solo el corazón y los tres puntos */
+@container (max-width: 600px) {
+  .mp-th { display: none; }
+  .mp-row, .mp-row.has-cover { position: relative; grid-template-columns: 26px minmax(0, 1fr) auto auto; gap: 8px; min-height: 60px; padding: 6px 0; }
+  .mp-row.has-cover { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .mp-row .r-dur, .mp-row .r-tools [data-vclip], .mp-row .r-more [data-story] { display: none; }
+  .r-n { place-items: center; }
+  .r-title img { width: 46px; height: 46px; max-width: none; }
+  .r-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; line-height: 1.25; overflow-wrap: break-word; }
+  .r-title small { display: block; margin-top: 2px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .r-title small::before { content: attr(data-dur) " · "; font-variant-numeric: tabular-nums; }
+  .r-tag { display: none; }
+  .r-tools, .r-more { gap: 0; }
+  .mp-row .r-ico { width: 38px; height: 44px; }
+  /* con carátula no hace falta el número: las barritas de «sonando» van sobre la foto */
+  .has-cover .r-n { position: absolute; z-index: 1; left: 0; top: 50%; width: 46px; height: 46px; margin-top: -23px; border-radius: 4px; pointer-events: none; }
+  .has-cover .r-n b { display: none !important; }
+  .has-cover .r-n .r-play { left: 50%; margin-left: -14px; pointer-events: auto; }
+  .mp-rowwrap.is-playing .has-cover .r-n, .mp-row.has-cover:hover .r-n { background: rgba(6,5,10,.6); }
+  .hero-meta { display: block; line-height: 1.8; }
+  .hero-meta a { vertical-align: middle; }
+}
+/* en pantallas táctiles el «encima» se queda pegado tras tocar: no debe tapar el número ni las barritas */
+@media (hover: none) {
+  .mp-row:hover .r-play { display: none; }
+  .mp-rowwrap:not(.is-current) .mp-row:hover .r-n b { display: grid; }
+  .mp-rowwrap.is-playing .mp-row:hover .r-eq { display: flex; }
+  .mp-rowwrap:not(.is-playing) .mp-row.has-cover:hover .r-n { background: none; }
+  .mp-row:hover { background: none; } .mp-row:active { background: rgba(255,255,255,.08); }
+}
+
+@media (max-width: 767.98px) {
+  .pm-cel { display: flex !important; }
+  .mp-search input { padding-right: 16px; }
+  .mp-tabs a { gap: 5px; line-height: 1; white-space: nowrap; } .mp-tabs a i { display: block; font-size: 1.15rem; line-height: 1; }
+  .dk-count { white-space: nowrap; }
+  .pop-more { margin: 8px 0 26px; } .mp-rowwrap { scroll-margin-top: 72px; }
+  /* cola y listas del reproductor: títulos en dos líneas en vez de cortarse */
+  .q-t b, .pl-name b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; line-height: 1.25; }
+  /* Discografía: título en su línea; «Sencillo» y duración debajo */
+  .tracklist .track { flex-wrap: wrap; gap: 2px 10px; padding: 11px 50px 11px 6px; }
+  .tracklist li:has(.track-vid) .track { padding-right: 92px; }
+  .tracklist .track::before { width: 22px; min-width: 22px; }
+  .tracklist .track span { flex: 0 0 calc(100% - 32px); line-height: 1.3; overflow-wrap: break-word; }
+  .tracklist .track > i { display: none; }
+  .tracklist .track span + small { margin-left: 32px; }
+  .tracklist li .track small.dur, .tracklist li:has(.track-vid) .track .dur { margin-right: 0; }
+  .track-more { right: 6px; width: 40px; height: 44px; opacity: .8; } .track-vid { right: 48px; }
+}
+/* pantallas bajas (navegador de Facebook, teclado, etc.): que quepan la carátula y los mandos */
+@media (max-width: 767.98px) and (max-height: 720px) and (orientation: portrait) { .np-art { width: min(74%, 30svh); margin: 4px auto 18px; } }
+
+/* el navegador interno de Facebook/Instagram en Android ya deja libre la barra del teléfono: no hay que sumarla otra vez */
+:root.in-app { --safe-b: 0px; }
+.in-app .intro.intro-dng { padding-bottom: 7vh; }
+@media (max-width: 767.98px) and (orientation: portrait) { .in-app .lyr { padding-bottom: 74px; } .in-app .lyr button.lyr-es-btn { bottom: 18px; } }

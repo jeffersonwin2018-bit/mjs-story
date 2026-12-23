@@ -164,6 +164,7 @@ const lidTex = new THREE.DataTexture(lidData, LW, 2, THREE.RGBAFormat, THREE.Hal
 const eyeU = { uGaze: { value: new THREE.Vector2() }, uBlink: { value: new THREE.Vector2(1, 1) }, uPupil: { value: 0.46 }, uBrow: { value: new THREE.Vector2() } };
 const DFACE = -0.75;
 add(grid(330, 250, 422, 170, 5), material({
+  extensions: { derivatives: true, shaderTextureLOD: true },
   uniforms: { uMap: { value: T.face }, uLid: { value: lidTex }, uIris: { value: T.iris }, uFaceLit: U.uFaceLit, ...eyeU },
   vertexShader: VERT_COMMON + `uniform vec2 uBrow;
     float g2(vec2 p, vec2 c, vec2 s){ vec2 q=(p-c)/s; return exp(-dot(q,q)); }
@@ -173,13 +174,13 @@ add(grid(330, 250, 422, 170, 5), material({
       vec2 q=vPx-vec2(0.,uBrow.x*g2(vPx,vec2(470.,305.),vec2(62.,19.))+uBrow.y*g2(vPx,vec2(625.,303.),vec2(56.,19.))); vW=along(q,${DFACE.toFixed(2)}+h); vec4 v=viewMatrix*vec4(vW,1.); vDist=-v.z; gl_Position=projectionMatrix*v; }`,
   fragmentShader: FRAG_COMMON + `
     uniform sampler2D uMap,uLid,uIris; uniform vec2 uGaze,uBlink; uniform float uPupil,uFaceLit; varying vec3 vN;
-    vec3 paint(vec2 p){ return texture2D(uMap,(p-vec2(330.,250.))/vec2(422.,170.)).rgb; }
+    vec2 gX,gY; vec3 paint(vec2 p){ return texture2DGradEXT(uMap,(p-vec2(330.,250.))/vec2(422.,170.),gX/vec2(422.,170.),gY/vec2(422.,170.)).rgb; }
     float rbox(vec2 p, vec2 b, float r){ vec2 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
     vec3 ball(vec2 p, vec2 c, float r, float k, float L, float Lo){
       vec2 g=uGaze*vec2(9.,5.2), q=p-c-g; q.x*=1.+abs(uGaze.x)*.13; q.y*=1.+abs(uGaze.y)*.07;
       float rr=length(q)/r, pr=rr<uPupil?rr*.46/uPupil:.46+(rr-uPupil)*.54/(1.-uPupil);
       vec2 dir=rr>1e-4?q/(rr*r):vec2(0.); vec2 iuv=(dir*pr/1.08*.5+.5); iuv.x=clamp(iuv.x,.01,.99)*.5+k*.5;
-      vec3 iris=texture2D(uIris,iuv).rgb; iris*=mix(.5,1.08,smoothstep(-.5,.85,q.y/r)); iris=mix(iris,vec3(.012,.01,.012),smoothstep(uPupil+.03,uPupil-.04,rr));
+      vec2 gi=vec2(.25,.5)/(1.08*r); vec3 iris=texture2DGradEXT(uIris,iuv,gX*gi,gY*gi).rgb; iris*=mix(.5,1.08,smoothstep(-.5,.85,q.y/r)); iris=mix(iris,vec3(.012,.01,.012),smoothstep(uPupil+.03,uPupil-.04,rr));
       float sx=(p.x-c.x)/36.; vec3 scl=mix(vec3(.93,.915,.93),vec3(.70,.64,.70),smoothstep(.35,1.05,abs(sx)));
       scl=mix(scl,vec3(.80,.62,.60),smoothstep(.8,1.12,k<.5?sx:-sx)*.55); scl*=mix(1.,.86,smoothstep(Lo-9.,Lo,p.y));
       scl*=1.-.35*smoothstep(1.25,.98,rr);
@@ -193,7 +194,7 @@ add(grid(330, 250, 422, 170, 5), material({
       o+=vec3(.9,.85,.85)*.35*smoothstep(1.1,.1,abs(p.y-(Lo-1.1)))*smoothstep(.9,.2,abs(sx));
       return o; }
     void main(){
-      vec2 p=vPx; vec3 col=paint(p);
+      vec2 p=vPx; gX=dFdx(vPx); gY=dFdy(vPx); vec3 col=paint(p);
       for(int i=0;i<2;i++){ float k=float(i); vec2 xr=i==0?vec2(412.,496.):vec2(598.,676.); vec2 c=i==0?vec2(448.7,343.7):vec2(637.,341.7); float r=i==0?18.6:17.7; float bl=i==0?uBlink.x:uBlink.y;
         float u=(p.x-xr.x)/(xr.y-xr.x); if(u<0.||u>1.||p.y<300.||p.y>378.) continue;
         vec4 e=texture2D(uLid,vec2(u,(k+.5)/2.)); float Up=e.r+340., Lo=e.g+340., w=e.b;
@@ -207,8 +208,8 @@ add(grid(330, 250, 422, 170, 5), material({
       }
       vec3 N=normalize(vN); float g=hash(floor(p*7.)); col*=.985+.03*g;
       vec3 li=light(col,N,vW,.75); float lit=litAt(p);
-      float vg=smoothstep(200.,95.,length((p-vec2(545.,345.))*vec2(1.,1.9)));
-      vec3 dim=col*vec3(.92,.86,.95)*uFaceLit*mix(.1,1.,vg)*mix(smoothstep(402.,374.,p.y),smoothstep(384.,358.,p.y),exp(-pow((p.x-542.)/62.,4.)));
+      float vg=smoothstep(200.,95.,length((p-vec2(545.,345.))*vec2(1.,1.9))), n4=(p.x-542.)/62.; n4*=n4;   // sin pow(): con base negativa hay GPU de móvil que devuelven NaN
+      vec3 dim=col*vec3(.92,.86,.95)*uFaceLit*mix(.1,1.,vg)*mix(smoothstep(402.,374.,p.y),smoothstep(384.,358.,p.y),exp(-n4*n4));
       vec3 o=max(dim,li*lit)*(1.+uBeat*.08+uFlash*.35)*uFade; gl_FragColor=vec4(o,1.); }`,
 }), 3);
 
@@ -408,7 +409,7 @@ add(grid(-130, -10, 1340, 1220, phone ? 7 : 5), material({
       vec3 c=light(t,N,vW,1.);
       float out1=smoothstep(-30.,85.,max(max(-vPx.x,vPx.x-1080.),vPx.y-1080.)); c*=1.-.86*out1;
       c+=c*uSpot.w*exp(-dot(vPx-uSpot.xy,vPx-uSpot.xy)/(uSpot.z*uSpot.z));                      // figura señalada
-      float go=smoothstep(.08,.3,t.r-t.b)*smoothstep(.2,.5,lum(t))*step(vPx.y,300.); c+=vec3(1.,.8,.45)*go*.6*exp(-pow((vPx.x+vPx.y*.4-mod(uTime*240.,2300.)+300.)/42.,2.));   // destello que recorre MICHAEL JACKSON
+      float sw=(vPx.x+vPx.y*.4-mod(uTime*240.,2300.)+300.)/42.; float go=smoothstep(.08,.3,t.r-t.b)*smoothstep(.2,.5,lum(t))*step(vPx.y,300.); c+=vec3(1.,.8,.45)*go*.6*exp(-sw*sw);   // destello que recorre MICHAEL JACKSON
       // faroles encendidos
       float f=0.; f+=exp(-dot(vPx-vec2(92.,292.),vPx-vec2(92.,292.))/520.)+exp(-dot(vPx-vec2(238.,292.),vPx-vec2(238.,292.))/520.)+exp(-dot(vPx-vec2(848.,294.),vPx-vec2(848.,294.))/520.)+exp(-dot(vPx-vec2(991.,295.),vPx-vec2(991.,295.))/520.);
       c+=t*vec3(1.6,.95,.35)*f*(.8+.2*sin(uTime*9.+vPx.x)*sin(uTime*5.3));

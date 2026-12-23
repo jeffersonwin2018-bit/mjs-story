@@ -65,7 +65,7 @@
     const cover = o.cover ? `<img src="${esc(t.cover)}" alt="" width="40" height="40" loading="lazy">` : '';
     return `<div class="mp-rowwrap" data-key="${esc(k)}"><div class="mp-row${o.cover ? ' has-cover' : ''}" role="row" data-ctx-i="${i}">
       <span class="r-n"><b>${o.num === false ? '' : i + 1}</b><button type="button" class="r-play" data-row-play="${i}" aria-label="Reproducir ${esc(t.title)}"><i class="bi bi-play-fill" aria-hidden="true"></i></button><span class="r-eq" aria-hidden="true"><i></i><i></i><i></i></span></span>
-      <span class="r-title">${cover}<span><b class="r-name">${esc(t.title)}</b><small>Michael Jackson${t.single ? ' · Sencillo' : ''}${t.bonus ? ' · Original' : ''}</small></span></span>
+      <span class="r-title">${cover}<span><b class="r-name">${esc(t.title)}</b><small data-dur="${fmt(t.dur)}">Michael Jackson${t.single || t.bonus ? `<span class="r-tag">${t.single ? ' · Sencillo' : ''}${t.bonus ? ' · Original' : ''}</span>` : ''}</small></span></span>
       <span class="r-album">${o.albumLink === false ? '' : `<a href="#/album/${t.albumId}">${esc(t.album)}</a>`}</span>
       <span class="r-tools">${c ? `<button type="button" class="r-ico" data-vclip="${MJ.slugOf(t)}" aria-label="Ver el videoclip de ${esc(t.title)}" title="Videoclip"><i class="bi bi-camera-video" aria-hidden="true"></i></button>` : ''}<button type="button" class="r-ico r-like${liked ? ' is-on' : ''}" data-plike="${esc(k)}" aria-pressed="${liked}" aria-label="${liked ? 'Quitar de Me gusta' : 'Me gusta'}"><i class="bi ${liked ? 'bi-heart-fill' : 'bi-heart'}" aria-hidden="true"></i></button></span>
       <span class="r-dur">${fmt(t.dur)}</span>
@@ -97,7 +97,7 @@
 
   /* ------------------------------------------------------------ vistas */
   const bar = (right = '') => `<div class="mp-bar"><div class="mp-nav"><button type="button" class="mb-ic" data-nav="-1" aria-label="Atrás"><i class="bi bi-chevron-left" aria-hidden="true"></i></button><button type="button" class="mb-ic" data-nav="1" aria-label="Adelante"><i class="bi bi-chevron-right" aria-hidden="true"></i></button></div>
-    <form class="mp-search" role="search" data-search><i class="bi bi-search" aria-hidden="true"></i><input type="search" id="mpQ" placeholder="¿Qué quieres escuchar de Michael?" autocomplete="off" aria-label="Buscar canciones, álbumes y videoclips" value="${esc(R.q || '')}"><kbd aria-hidden="true">/</kbd></form>
+    <form class="mp-search" role="search" data-search><i class="bi bi-search" aria-hidden="true"></i><input type="search" id="mpQ" placeholder="${matchMedia('(max-width: 767.98px)').matches ? '¿Qué quieres escuchar?' : '¿Qué quieres escuchar de Michael?'}" autocomplete="off" aria-label="Buscar canciones, álbumes y videoclips" value="${esc(R.q || '')}"><kbd aria-hidden="true">/</kbd></form>
     <div class="mp-bar-r">${right}<button type="button" class="mb-ic mb-now" data-now-toggle aria-label="Mostrar u ocultar el panel Ahora suena" title="Panel Ahora suena"><i class="bi bi-layout-sidebar-inset-reverse" aria-hidden="true"></i></button><a class="mb-av" href="#/artist" aria-label="Ir a Michael Jackson"><img src="assets/img/mj-logo-gold.png" alt=""></a></div></div>`;
   const hero = (color, inner, cls = '') => `<header class="mp-hero ${cls}" style="--hc:${color}">${inner}</header>`;
 
